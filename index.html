@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JE Import Performance - SMS Notifications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --charcoal: #1a1a1a;
+    --steel: #2c2c2c;
+    --accent: #e63946;
+    --accent-hover: #c1272d;
+    --silver: #b0b0b0;
+    --light: #e8e8e8;
+    --white: #ffffff;
+    --bg: #0f0f0f;
+    --card-bg: #1e1e1e;
+    --border: #333333;
+    --success: #2ecc71;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--bg);
+    color: var(--light);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    line-height: 1.6;
+  }
+
+  /* Subtle grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .logo-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+
+  .logo-text span {
+    color: var(--accent);
+  }
+
+  .tagline {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--silver);
+  }
+
+  /* Card */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px 36px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .card-subtitle {
+    font-size: 14px;
+    color: var(--silver);
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  /* Form */
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--silver);
+    margin-bottom: 8px;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--charcoal);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-size: 16px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .form-input:focus {
+    border-color: var(--accent);
+  }
+
+  .form-input::placeholder {
+    color: #555;
+  }
+
+  /* Checkbox / Consent */
+  .consent-wrapper {
+    margin: 24px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .consent-wrapper input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    background: var(--charcoal);
+    cursor: pointer;
+    margin-top: 2px;
+    position: relative;
+    transition: all 0.2s;
+  }
+
+  .consent-wrapper input[type="checkbox"]:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .consent-wrapper input[type="checkbox"]:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .consent-text {
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--silver);
+  }
+
+  .consent-text a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .consent-text a:hover {
+    color: var(--white);
+  }
+
+  /* Submit */
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .submit-btn:hover {
+    background: var(--accent-hover);
+  }
+
+  .submit-btn:active {
+    transform: scale(0.99);
+  }
+
+  .submit-btn:disabled {
+    background: #444;
+    color: #777;
+    cursor: not-allowed;
+  }
+
+  /* Success state */
+  .success-message {
+    display: none;
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .success-message .checkmark {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--success);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: white;
+    margin-bottom: 16px;
+  }
+
+  .success-message h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .success-message p {
+    font-size: 14px;
+    color: var(--silver);
+  }
+
+  /* Disclosure footer */
+  .disclosure-footer {
+    margin-top: 24px;
+    padding: 20px 24px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+  }
+
+  .disclosure-footer p {
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: #777;
+  }
+
+  .disclosure-footer p + p {
+    margin-top: 8px;
+  }
+
+  .disclosure-footer a {
+    color: #999;
+    text-decoration: underline;
+  }
+
+  /* Footer */
+  .page-footer {
+    text-align: center;
+    margin-top: 32px;
+    font-size: 12px;
+    color: #555;
+  }
+
+  .page-footer a {
+    color: #777;
+    text-decoration: none;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 28px 20px; }
+    .logo-text { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-wrapper">
+  <div class="header">
+    <div class="logo-text">JE Import <span>Performance</span></div>
+    <div class="tagline">Baltimore's Import Specialists</div>
+  </div>
+
+  <div class="card">
+    <div id="form-view">
+      <h2 class="card-title">Stay Updated via Text</h2>
+      <p class="card-subtitle">Sign up to receive appointment reminders, service updates, estimates, and payment notifications via text message from JE Import Performance.</p>
+
+      <div class="form-group">
+        <label class="form-label" for="fullName">Full Name</label>
+        <input class="form-input" type="text" id="fullName" placeholder="Your full name" autocomplete="name">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="phone">Mobile Phone Number</label>
+        <input class="form-input" type="tel" id="phone" placeholder="(410) 555-1234" autocomplete="tel">
+      </div>
+
+      <div class="consent-wrapper">
+        <input type="checkbox" id="smsConsent">
+        <label class="consent-text" for="smsConsent">
+          By checking this box, I agree to receive recurring automated SMS and MMS messages from JE Import Performance LLC regarding appointment reminders, service updates, estimates, invoices, and payment notifications.
+          Message frequency varies. Message and data rates may apply.
+          Reply <strong>STOP</strong> to opt out at any time. Reply <strong>HELP</strong> for assistance or contact us at (410) 686-5111 or sales@jeimportperformance.com.
+          Consent is not a condition of purchase.
+          View our <a href="https://docs.google.com/document/d/1_T_muKg_zFJ1dWVGpEV261tQlY5vy1xCxCg1F7X6-Lw/edit?usp=sharing" target="_blank">Privacy Policy</a> and <a href="https://docs.google.com/document/d/1SyTpZuOsC_DWqAgUNL-tFVOWryxDYdPi8885SYrxiU4/edit?usp=sharing" target="_blank">SMS Terms and Conditions</a>.
+        </label>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" disabled onclick="handleSubmit()">Sign Up for Text Updates</button>
+    </div>
+
+    <div class="success-message" id="success-view">
+      <div class="checkmark">✓</div>
+      <h3>You're All Set!</h3>
+      <p>You've been signed up for text notifications from JE Import Performance. You can opt out at any time by replying STOP.</p>
+    </div>
+  </div>
+
+  <div class="disclosure-footer">
+    <p><strong>SMS Program Details:</strong> JE Import Performance LLC, 6600 Moravia Park Dr, STE A, Baltimore, MD 21237. You may receive recurring automated text messages related to your vehicle service. Message frequency varies. Message and data rates may apply. Reply STOP to cancel. Reply HELP for help. Contact: (410) 686-5111 or sales@jeimportperformance.com.</p>
+    <p>No mobile opt-in data or consent information will be shared with third parties for marketing purposes. View our <a href="https://docs.google.com/document/d/1_T_muKg_zFJ1dWVGpEV261tQlY5vy1xCxCg1F7X6-Lw/edit?usp=sharing" target="_blank">Privacy Policy</a> | <a href="https://docs.google.com/document/d/1SyTpZuOsC_DWqAgUNL-tFVOWryxDYdPi8885SYrxiU4/edit?usp=sharing" target="_blank">SMS Terms and Conditions</a></p>
+  </div>
+
+  <div class="page-footer">
+    &copy; 2026 JE Import Performance LLC &middot; <a href="https://www.jeimportperformance.com">www.jeimportperformance.com</a>
+  </div>
+</div>
+
+<script>
+  const checkbox = document.getElementById('smsConsent');
+  const btn = document.getElementById('submitBtn');
+  const phoneInput = document.getElementById('phone');
+
+  checkbox.addEventListener('change', () => {
+    btn.disabled = !checkbox.checked;
+  });
+
+  // Phone formatting
+  phoneInput.addEventListener('input', (e) => {
+    let val = e.target.value.replace(/\D/g, '');
+    if (val.length > 10) val = val.slice(0, 10);
+    if (val.length >= 7) {
+      e.target.value = `(${val.slice(0,3)}) ${val.slice(3,6)}-${val.slice(6)}`;
+    } else if (val.length >= 4) {
+      e.target.value = `(${val.slice(0,3)}) ${val.slice(3)}`;
+    } else if (val.length > 0) {
+      e.target.value = `(${val}`;
+    }
+  });
+
+  function handleSubmit() {
+    const name = document.getElementById('fullName').value.trim();
+    const phone = phoneInput.value.trim();
+    if (!name || !phone || !checkbox.checked) return;
+
+    document.getElementById('form-view').style.display = 'none';
+    document.getElementById('success-view').style.display = 'block';
+  }
+</script>
+
+</body>
+</html>
